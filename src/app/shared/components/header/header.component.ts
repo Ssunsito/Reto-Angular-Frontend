@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-header',
@@ -9,11 +10,16 @@ import { RouterLink } from '@angular/router';
   template: `
     <header class="bp-header">
       <a routerLink="/products" class="bp-header__brand" aria-label="Banco Pichincha Inicio">
-        <svg class="bp-header__icon" viewBox="0 0 36 36" aria-hidden="true">
-          <rect width="36" height="36" rx="4" fill="#F5DF66" />
-          <path d="M12 10h12v12h-4v-8h-8v-4z" fill="#0F265C" />
-        </svg>
-        <span class="bp-header__title">BANCO<br />PICHINCHA</span>
+        @if (logoUrl() && !logoFailed()) {
+          <img
+            class="bp-header__logo"
+            [src]="logoUrl()"
+            alt="Banco Pichincha"
+            (error)="onLogoError()"
+          />
+        } @else {
+          <span class="bp-header__fallback">BANCO PICHINCHA</span>
+        }
       </a>
     </header>
   `,
@@ -25,24 +31,37 @@ import { RouterLink } from '@angular/router';
       justify-content: center;
       align-items: center;
       border-bottom: 1px solid #eef0f4;
+      min-height: 68px;
     }
+
     .bp-header__brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
+      justify-content: center;
       text-decoration: none;
     }
-    .bp-header__icon {
-      width: 32px;
-      height: 32px;
+
+    .bp-header__logo {
+      display: block;
+      height: 36px;
+      max-width: 220px;
+      width: auto;
+      object-fit: contain;
     }
-    .bp-header__title {
+
+    .bp-header__fallback {
       color: var(--bp-navy);
       font-weight: 800;
-      font-size: 1rem;
-      line-height: 1.05;
-      letter-spacing: 0.04em;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
     }
   `],
 })
-export class HeaderComponent {}
+export class HeaderComponent {
+  readonly logoUrl = input<string>(environment.brandLogoUrl);
+  protected readonly logoFailed = signal(false);
+
+  protected onLogoError(): void {
+    this.logoFailed.set(true);
+  }
+}
