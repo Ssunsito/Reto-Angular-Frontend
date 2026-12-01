@@ -8,4 +8,12 @@ export const PRODUCTS_ROUTES: Routes = [
         (m) => m.ProductListPageComponent
       ),
   },
+  {
+    path: 'new',
+    loadComponent: () =>
+      import('./pages/product-form-page/product-form-page.component').then(
+        (m) => m.ProductFormPageComponent
+      ),
+  },
 ];
+

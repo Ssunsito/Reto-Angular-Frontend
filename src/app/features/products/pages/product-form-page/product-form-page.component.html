@@ -1,0 +1,140 @@
+<section class="form-wrapper" aria-labelledby="form-title">
+  <div class="form-back">
+    <a routerLink="/products" class="form-back__link">&larr; Volver al listado</a>
+  </div>
+
+  <div class="form-card">
+    <header class="form-card__header">
+      <h1 id="form-title" class="form-card__title">Formulario de Registro</h1>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-card__body" novalidate>
+      <div class="form-grid">
+        <!-- ID -->
+        <div class="form-field">
+          <label for="id" class="form-field__label">ID</label>
+          <input
+            id="id"
+            type="text"
+            formControlName="id"
+            class="form-field__input"
+            [class.form-field__input--error]="hasError('id')"
+            placeholder="Ej. trj-crd"
+            autocomplete="off"
+          />
+          @if (form.controls.id.pending) {
+            <span class="form-field__hint">Verificando disponibilidad...</span>
+          } @else if (hasError('id')) {
+            <span class="form-field__error" role="alert">{{ getErrorMessage('id') }}</span>
+          }
+        </div>
+
+        <!-- Nombre -->
+        <div class="form-field">
+          <label for="name" class="form-field__label">Nombre</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            class="form-field__input"
+            [class.form-field__input--error]="hasError('name')"
+            placeholder="Tarjeta Crédito"
+          />
+          @if (hasError('name')) {
+            <span class="form-field__error" role="alert">{{ getErrorMessage('name') }}</span>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-field">
+          <label for="description" class="form-field__label">Descripción</label>
+          <input
+            id="description"
+            type="text"
+            formControlName="description"
+            class="form-field__input"
+            [class.form-field__input--error]="hasError('description')"
+            placeholder="Descripción del producto financiero"
+          />
+          @if (hasError('description')) {
+            <span class="form-field__error" role="alert">{{ getErrorMessage('description') }}</span>
+          }
+        </div>
+
+        <!-- Logo -->
+        <div class="form-field">
+          <label for="logo" class="form-field__label">Logo</label>
+          <input
+            id="logo"
+            type="url"
+            formControlName="logo"
+            class="form-field__input"
+            [class.form-field__input--error]="hasError('logo')"
+            placeholder="https://ejemplo.com/logo.png"
+          />
+          @if (hasError('logo')) {
+            <span class="form-field__error" role="alert">{{ getErrorMessage('logo') }}</span>
+          }
+        </div>
+
+        <!-- Fecha Liberación -->
+        <div class="form-field">
+          <label for="date_release" class="form-field__label">Fecha Liberación</label>
+          <input
+            id="date_release"
+            type="date"
+            [min]="todayDate"
+            formControlName="date_release"
+            class="form-field__input"
+            [class.form-field__input--error]="hasError('date_release')"
+          />
+          @if (hasError('date_release')) {
+            <span class="form-field__error" role="alert">{{ getErrorMessage('date_release') }}</span>
+          }
+        </div>
+
+        <!-- Fecha Revisión (Autocalculada +1 año, estilo D2) -->
+        <div class="form-field">
+          <label for="date_revision" class="form-field__label form-field__label--muted">
+            Fecha Revisión
+          </label>
+          <input
+            id="date_revision"
+            type="date"
+            formControlName="date_revision"
+            readonly
+            tabindex="-1"
+            class="form-field__input form-field__input--readonly"
+            [class.form-field__input--error]="hasError('date_revision')"
+          />
+          @if (hasError('date_revision')) {
+            <span class="form-field__error" role="alert">{{ getErrorMessage('date_revision') }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn--secondary"
+          (click)="onReset()"
+          [disabled]="isSubmitting()"
+        >
+          Reiniciar
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn--primary"
+          [disabled]="form.invalid || form.pending || isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            Enviando...
+          } @else {
+            Enviar
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
