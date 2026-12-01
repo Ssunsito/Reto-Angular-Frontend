@@ -3,12 +3,14 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": [
-      "vitest/globals"
-    ]
+    "rootDir": "./src/app",
+    "outDir": "./out-tsc/spec",
+    "types": ["jest", "node"],
+    "esModuleInterop": true
   },
   "include": [
     "src/**/*.d.ts",
     "src/**/*.spec.ts"
   ]
 }
+
