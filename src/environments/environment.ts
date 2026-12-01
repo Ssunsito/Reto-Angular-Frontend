@@ -3,5 +3,5 @@ export const environment = {
   useMockApi: true,
   apiBaseUrl: '/ipf-msa-productosfinancieros',
   authorId: '100200300',
-  brandLogoUrl: 'https://fundacioneltriangulo.org/wp-content/uploads/2024/03/Banco-Pichincha.png',
+  brandLogoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Banco_Pichincha_logo.svg/3840px-Banco_Pichincha_logo.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail',
 };
