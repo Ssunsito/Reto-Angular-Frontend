@@ -37,6 +37,7 @@ describe('ProductListPageComponent', () => {
       create: jest.fn(),
       update: jest.fn(),
       verifyId: jest.fn(),
+      delete: jest.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -135,5 +136,46 @@ describe('ProductListPageComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/products/edit', products[0].id], {
       state: { product: products[0] },
     });
+  });
+
+  it('should open confirmation modal and hide it when clicking Cancelar (F6)', () => {
+    const products = buildMockProducts(2);
+    mockRepo.getAll.mockReturnValue(of(products));
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.onRequestDelete(products[0]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-confirm-modal')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain(products[0].name);
+
+    const cancelBtn = fixture.nativeElement.querySelector('.modal-btn--secondary') as HTMLButtonElement;
+    cancelBtn.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-confirm-modal')).toBeNull();
+    expect(mockRepo.delete).not.toHaveBeenCalled();
+  });
+
+  it('should delete product on modal confirm and remove it from the list (F6)', () => {
+    const products = buildMockProducts(2);
+    mockRepo.getAll.mockReturnValue(of(products));
+    mockRepo.delete.mockReturnValue(of('Product successfully removed'));
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.onRequestDelete(products[0]);
+    fixture.detectChanges();
+
+    const confirmBtn = fixture.nativeElement.querySelector('.modal-btn--primary') as HTMLButtonElement;
+    confirmBtn.click();
+    fixture.detectChanges();
+
+    expect(mockRepo.delete).toHaveBeenCalledWith(products[0].id);
+    expect(fixture.nativeElement.querySelector('app-confirm-modal')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
   });
 });

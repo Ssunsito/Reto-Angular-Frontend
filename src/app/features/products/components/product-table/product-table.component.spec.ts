@@ -85,4 +85,27 @@ describe('ProductTableComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.dropdown__menu')).toBeNull();
   });
+
+  it('should emit deleteProduct when clicking "Eliminar" in dropdown (F6)', () => {
+    const fixture = TestBed.createComponent(ProductTableComponent);
+    fixture.componentRef.setInput('products', mockProducts);
+    fixture.detectChanges();
+
+    const deleteSpy = jest.fn();
+    fixture.componentInstance.deleteProduct.subscribe(deleteSpy);
+
+    (fixture.nativeElement.querySelector('.dropdown__trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const deleteBtn = fixture.nativeElement.querySelector(
+      '.dropdown__item--danger'
+    ) as HTMLButtonElement;
+    expect(deleteBtn.textContent?.trim()).toBe('Eliminar');
+
+    deleteBtn.click();
+    fixture.detectChanges();
+
+    expect(deleteSpy).toHaveBeenCalledWith(mockProducts[0]);
+    expect(fixture.nativeElement.querySelector('.dropdown__menu')).toBeNull();
+  });
 });

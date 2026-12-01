@@ -1,8 +1,7 @@
 # SPEC-00: Arquitectura SOLID, Rutas y Tokens UI
 
-## 1. Alcance Semi-Senior
-- Funcionalidades: F1 (Listado), F2 (Búsqueda), F3 (Paginación 5/10/20), F4 (Creación + validaciones), F5 (Menú contextual + Edición con ID bloqueado) y Routing.
-- Fuera de alcance: F6 (Eliminación y modal D4).
+## 1. Alcance
+- Funcionalidades: F1 (Listado), F2 (Búsqueda), F3 (Paginación 5/10/20), F4 (Creación + validaciones), F5 (Menú contextual + Edición con ID bloqueado) F6 (Eliminación y modal D4) y Routing.
 - Restricción UI: CSS/SCSS puro, cero librerías de estilos o componentes externos.
 
 ## 2. Arquitectura SOLID

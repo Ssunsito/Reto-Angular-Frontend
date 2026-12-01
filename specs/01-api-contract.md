@@ -19,6 +19,10 @@
 - **HTTP 400:** Header `authorId` ausente o petición mal formada -> Mostrar alerta visual.
 - **HTTP 401 (`PUT`):** `You must be the owner` -> Mostrar alerta visual de permisos.
 - **Status 0 / 5xx:** Fallo de red o servidor -> Mostrar alerta visual con opción de reintento.
+- `DELETE /bp/products?id={id}` -> Requiere header `authorId`.
+  - **HTTP 200:** Retorna texto plano `"Product successfully removed"` (usar `responseType: 'text'` en `HttpClient` para evitar error de parseo JSON).
+  - **HTTP 400:** Header `authorId` ausente.
+  - **HTTP 404:** `Not product found with that id`.
 
 ## 4. Modo Simulación Local (`ProductMockService`)
 Dado que el entorno remoto de Azure puede responder con `HTTP 503 (Service Unavailable)`, la aplicación soporta un repositorio simulado activable mediante `environment.useMockApi`:

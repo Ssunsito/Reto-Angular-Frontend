@@ -69,4 +69,15 @@ describe('ProductApiService', () => {
     expect(req.request.method).toBe('GET');
     req.flush(true);
   });
+
+  it('should delete a product via DELETE with query param and text response', () => {
+    service.delete('trj-crd').subscribe((res) => {
+      expect(res).toBe('Product successfully removed');
+    });
+
+    const req = httpMock.expectOne(`${baseUrl}?id=trj-crd`);
+    expect(req.request.method).toBe('DELETE');
+    expect(req.request.responseType).toBe('text');
+    req.flush('Product successfully removed');
+  });
 });

@@ -30,7 +30,7 @@
           <span class="th-label">
             Fecha de reestructuración
             <span
-              class="info-badge"
+              class="info-badge info-badge--end"
               tabindex="0"
               data-tooltip="Fecha de revisión de términos y condiciones (+1 año)"
               aria-label="Fecha de revisión de términos y condiciones"
@@ -93,6 +93,14 @@
                     (click)="onEditClick(product)"
                   >
                     Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown__item dropdown__item--danger"
+                    role="menuitem"
+                    (click)="onDeleteClick(product)"
+                  >
+                    Eliminar
                   </button>
                 </div>
               }

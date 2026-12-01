@@ -66,6 +66,20 @@ export class ProductMockService extends ProductRepository {
     return of(exists).pipe(delay(Math.min(this.latencyMs, 250)));
   }
 
+  override delete(id: string): Observable<string> {
+    const products = this.readStorage();
+    const exists = products.some((p) => p.id === id);
+
+    if (!exists) {
+      return throwError(() => new Error(`No se encontró el producto con ID "${id}".`));
+    }
+
+    const remaining = products.filter((p) => p.id !== id);
+    this.writeStorage(remaining);
+
+    return of('Product successfully removed').pipe(delay(this.latencyMs));
+  }
+  
   private readStorage(): FinancialProduct[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

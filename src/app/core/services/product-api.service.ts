@@ -26,4 +26,12 @@ export class ProductApiService extends ProductRepository {
     const params = new HttpParams().set('id', id);
     return this.http.get<boolean>(`${this.endpoint}/verification`, { params });
   }
+
+  override delete(id: string): Observable<string> {
+    const params = new HttpParams().set('id', id);
+    return this.http.delete(this.endpoint, {
+      params,
+      responseType: 'text',
+    });
+  }
 }
