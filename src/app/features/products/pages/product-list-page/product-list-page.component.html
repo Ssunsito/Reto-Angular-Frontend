@@ -30,6 +30,7 @@
       <app-product-table
         [products]="displayedProducts()"
         (editProduct)="onEditProduct($event)"
+        (deleteProduct)="onRequestDelete($event)"
       />
     }
 
@@ -50,4 +51,12 @@
       </select>
     </footer>
   </div>
+@if (productToDelete()) {
+    <app-confirm-modal
+      [message]="deleteModalMessage()"
+      [isProcessing]="isDeleting()"
+      (cancel)="onCancelDelete()"
+      (confirm)="onConfirmDelete()"
+    />
+  }
 </section>
