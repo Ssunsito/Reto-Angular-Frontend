@@ -15,5 +15,11 @@ export const PRODUCTS_ROUTES: Routes = [
         (m) => m.ProductFormPageComponent
       ),
   },
+  {
+    path: 'edit/:id',
+    loadComponent: () =>
+      import('./pages/product-form-page/product-form-page.component').then(
+        (m) => m.ProductFormPageComponent
+      ),
+  },
 ];
-
