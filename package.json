@@ -10,8 +10,6 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage"
   },
-
-
   "private": true,
   "packageManager": "npm@12.2.2",
   "dependencies": {
@@ -35,6 +33,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.12.0",
     "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "jest-preset-angular": "^17.0.3",
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
