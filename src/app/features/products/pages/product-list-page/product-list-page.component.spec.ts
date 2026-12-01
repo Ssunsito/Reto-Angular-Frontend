@@ -1,0 +1,106 @@
+import { TestBed } from '@angular/core/testing';
+import { of, Subject, throwError } from 'rxjs';
+import { FinancialProduct } from '../../../../core/models/product.model';
+import { ProductRepository } from '../../../../core/repositories/product.repository';
+import { ProductListPageComponent } from './product-list-page.component';
+
+function buildMockProducts(count: number): FinancialProduct[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `prd-${i + 1}`,
+    name: i === 0 ? 'Tarjeta Visa Signature' : `Producto Financiero ${i + 1}`,
+    description: `Descripción detallada del producto ${i + 1}`,
+    logo: 'https://example.com/logo.png',
+    date_release: '2023-02-01T00:00:00.000+00:00',
+    date_revision: '2024-02-01T00:00:00.000+00:00',
+  }));
+}
+
+describe('ProductListPageComponent', () => {
+  let mockRepo: jest.Mocked<ProductRepository>;
+
+  beforeEach(async () => {
+    mockRepo = {
+      getAll: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      verifyId: jest.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [ProductListPageComponent],
+      providers: [{ provide: ProductRepository, useValue: mockRepo }],
+    }).compileComponents();
+  });
+
+  it('should display skeleton while loading and render first 5 products by default (F1 & F3)', () => {
+    const response$ = new Subject<FinancialProduct[]>();
+    mockRepo.getAll.mockReturnValue(response$.asObservable());
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-table-skeleton')).toBeTruthy();
+
+    response$.next(buildMockProducts(12));
+    response$.complete();
+    fixture.detectChanges();
+
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    const countText = fixture.nativeElement.querySelector('[data-testid="results-count"]').textContent;
+
+    expect(rows.length).toBe(5);
+    expect(countText.trim()).toBe('5 Resultados');
+  });
+
+  it('should filter products in real time by search term (F2)', () => {
+    mockRepo.getAll.mockReturnValue(of(buildMockProducts(8)));
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    const searchInput = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    searchInput.value = 'visa';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    const countText = fixture.nativeElement.querySelector('[data-testid="results-count"]').textContent;
+
+    expect(rows.length).toBe(1);
+    expect(countText.trim()).toBe('1 Resultado');
+  });
+
+  it('should update displayed rows when changing page size selector to 10 or 20 (F3)', () => {
+    mockRepo.getAll.mockReturnValue(of(buildMockProducts(15)));
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    select.value = '10';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(10);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="results-count"]').textContent.trim()
+    ).toBe('10 Resultados');
+  });
+
+  it('should show error state and allow retrying on API failure', () => {
+    mockRepo.getAll.mockReturnValueOnce(throwError(() => new Error('Network error')));
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    const retryBtn = fixture.nativeElement.querySelector('.btn-retry') as HTMLButtonElement;
+    expect(retryBtn).toBeTruthy();
+
+    mockRepo.getAll.mockReturnValueOnce(of(buildMockProducts(3)));
+    retryBtn.click();
+    fixture.detectChanges();
+
+    expect(mockRepo.getAll).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(3);
+  });
+});
