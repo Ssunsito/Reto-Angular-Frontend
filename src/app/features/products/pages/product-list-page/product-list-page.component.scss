@@ -1,0 +1,70 @@
+.card {
+  background-color: var(--bp-bg-surface);
+  border-radius: var(--bp-radius-sm);
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(15, 38, 92, 0.06);
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.25rem;
+    margin-top: 0.75rem;
+  }
+}
+
+.results-count {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bp-text-primary);
+}
+
+.page-size-select {
+  padding: 0.45rem 1.75rem 0.45rem 0.75rem;
+  border: 1px solid var(--bp-border);
+  border-radius: var(--bp-radius-sm);
+  background-color: var(--bp-bg-surface);
+  color: var(--bp-text-primary);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+    border-color: var(--bp-navy);
+  }
+}
+
+.state-box {
+  padding: 3rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+
+  &__text {
+    color: var(--bp-text-secondary);
+    font-size: 0.95rem;
+  }
+}
+
+.btn-retry {
+  background-color: var(--bp-yellow);
+  color: var(--bp-navy);
+  border: none;
+  border-radius: var(--bp-radius-sm);
+  padding: 0.625rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--bp-yellow-hover);
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1rem;
+  }
+}

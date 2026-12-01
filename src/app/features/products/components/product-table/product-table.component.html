@@ -1,0 +1,68 @@
+<div class="table-wrapper">
+  <table class="bp-table">
+    <thead>
+      <tr>
+        <th scope="col" class="bp-table__col-logo">Logo</th>
+        <th scope="col">Nombre del producto</th>
+        <th scope="col">
+          <span class="th-label">
+            Descripción
+            <span
+              class="info-badge"
+              tabindex="0"
+              data-tooltip="Detalle comercial del producto financiero"
+              aria-label="Detalle comercial del producto financiero"
+            >i</span>
+          </span>
+        </th>
+        <th scope="col">
+          <span class="th-label">
+            Fecha de liberación
+            <span
+              class="info-badge"
+              tabindex="0"
+              data-tooltip="Fecha en que el producto sale al mercado"
+              aria-label="Fecha en que el producto sale al mercado"
+            >i</span>
+          </span>
+        </th>
+        <th scope="col">
+          <span class="th-label">
+            Fecha de reestructuración
+            <span
+              class="info-badge"
+              tabindex="0"
+              data-tooltip="Fecha de revisión de términos y condiciones (+1 año)"
+              aria-label="Fecha de revisión de términos y condiciones"
+            >i</span>
+          </span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (product of products(); track product.id) {
+        <tr>
+          <td class="bp-table__col-logo">
+            @if (product.logo && !hasImageFailed(product.id)) {
+              <img
+                class="product-logo"
+                [src]="product.logo"
+                [alt]="'Logo de ' + product.name"
+                loading="lazy"
+                (error)="onImageError(product.id)"
+              />
+            } @else {
+              <span class="product-avatar" aria-hidden="true">
+                {{ getInitials(product.name) }}
+              </span>
+            }
+          </td>
+          <td class="bp-table__name">{{ product.name }}</td>
+          <td>{{ product.description }}</td>
+          <td class="bp-table__date">{{ product.date_release | bpDate }}</td>
+          <td class="bp-table__date">{{ product.date_revision | bpDate }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
