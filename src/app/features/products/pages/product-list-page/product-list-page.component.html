@@ -2,7 +2,9 @@
   <app-product-search-bar
     [searchTerm]="searchTerm()"
     (searchChange)="onSearchChange($event)"
-  />
+  >
+    <a routerLink="/products/new" class="btn-add" actions>Agregar</a>
+  </app-product-search-bar>
 
   <div class="card">
     @if (isLoading()) {

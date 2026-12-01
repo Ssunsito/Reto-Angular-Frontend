@@ -3,6 +3,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { FinancialProduct } from '../../../../core/models/product.model';
 import { ProductRepository } from '../../../../core/repositories/product.repository';
 import { ProductListPageComponent } from './product-list-page.component';
+import { provideRouter } from '@angular/router';
 
 function buildMockProducts(count: number): FinancialProduct[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -17,6 +18,17 @@ function buildMockProducts(count: number): FinancialProduct[] {
 
 describe('ProductListPageComponent', () => {
   let mockRepo: jest.Mocked<ProductRepository>;
+  it('should render the "Agregar" link pointing to /products/new (F4)', () => {
+      mockRepo.getAll.mockReturnValue(of(buildMockProducts(2)));
+
+      const fixture = TestBed.createComponent(ProductListPageComponent);
+      fixture.detectChanges();
+
+      const addLink = fixture.nativeElement.querySelector('a.btn-add') as HTMLAnchorElement;
+      expect(addLink).toBeTruthy();
+      expect(addLink.textContent?.trim()).toBe('Agregar');
+      expect(addLink.getAttribute('href')).toBe('/products/new');
+    });
 
   beforeEach(async () => {
     mockRepo = {
@@ -28,7 +40,10 @@ describe('ProductListPageComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ProductListPageComponent],
-      providers: [{ provide: ProductRepository, useValue: mockRepo }],
+      providers: [
+        provideRouter([]),
+        { provide: ProductRepository, useValue: mockRepo },
+      ],
     }).compileComponents();
   });
 

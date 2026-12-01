@@ -4,11 +4,12 @@ import { ProductRepository } from '../../../../core/repositories/product.reposit
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { ProductSearchBarComponent } from '../../components/product-search-bar/product-search-bar.component';
 import { ProductTableComponent } from '../../components/product-table/product-table.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-product-list-page',
   standalone: true,
-  imports: [ProductSearchBarComponent, ProductTableComponent, TableSkeletonComponent],
+  imports: [RouterLink, ProductSearchBarComponent, ProductTableComponent, TableSkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './product-list-page.component.html',
   styleUrl: './product-list-page.component.scss',
