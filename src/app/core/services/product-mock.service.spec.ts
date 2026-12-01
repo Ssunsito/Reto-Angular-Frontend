@@ -68,4 +68,18 @@ describe('ProductMockService', () => {
       firstValueFrom(service.update({ ...newProduct, id: 'no-existe' }))
     ).rejects.toThrow('No se encontró');
   });
+
+  it('should delete an existing product and persist removal in storage', async () => {
+    const res = await firstValueFrom(service.delete('trj-crd'));
+    expect(res).toBe('Product successfully removed');
+
+    const products = await firstValueFrom(service.getAll());
+    expect(products.some((p) => p.id === 'trj-crd')).toBe(false);
+  });
+
+  it('should fail when deleting a non-existing product', async () => {
+    await expect(firstValueFrom(service.delete('id-inexistente'))).rejects.toThrow(
+      'No se encontró'
+    );
+  });
 });
