@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AppComponent } from './app.component'; // Ajusta a './app' si tu clase se llama App
+import { AppComponent } from './app';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
