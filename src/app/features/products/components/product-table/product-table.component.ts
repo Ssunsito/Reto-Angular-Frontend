@@ -14,6 +14,7 @@ import { BpDatePipe } from '../../../../shared/pipes/bp-date.pipe';
 export class ProductTableComponent {
   readonly products = input.required<FinancialProduct[]>();
   readonly editProduct = output<FinancialProduct>();
+  readonly deleteProduct = output<FinancialProduct>();
 
   private readonly failedLogos = signal<Set<string>>(new Set());
   protected readonly openMenuProductId = signal<string | null>(null);
@@ -53,5 +54,10 @@ export class ProductTableComponent {
   protected onEditClick(product: FinancialProduct): void {
     this.openMenuProductId.set(null);
     this.editProduct.emit(product);
+  }
+
+  protected onDeleteClick(product: FinancialProduct): void {
+    this.openMenuProductId.set(null);
+    this.deleteProduct.emit(product);
   }
 }

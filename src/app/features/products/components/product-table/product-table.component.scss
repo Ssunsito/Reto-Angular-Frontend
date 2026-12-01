@@ -1,7 +1,8 @@
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
-  padding-bottom: 0.5rem;
+  min-height: 180px;
+  padding-bottom: 1.5rem;
 
   &::-webkit-scrollbar {
     height: 6px;
@@ -104,25 +105,56 @@
   font-style: normal;
   cursor: help;
 
+  // Flecha superior apuntando al ícono (i)
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: var(--bp-navy);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 30;
+  }
+
+  // Tooltip proyectado hacia abajo para evitar recorte con el borde superior
   &::after {
     content: attr(data-tooltip);
     position: absolute;
-    bottom: calc(100% + 6px);
+    top: calc(100% + 12px);
     left: 50%;
     transform: translateX(-50%);
     background-color: var(--bp-navy);
     color: #ffffff;
     font-size: 0.75rem;
     font-weight: 400;
-    padding: 0.35rem 0.6rem;
+    line-height: 1.35;
+    padding: 0.45rem 0.7rem;
     border-radius: var(--bp-radius-sm);
-    white-space: nowrap;
+    width: max-content;
+    max-width: 240px;
+    white-space: normal;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(15, 38, 92, 0.18);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.15s ease;
-    z-index: 10;
+    z-index: 30;
   }
 
+  // Alineación a la derecha para la última columna (evita desborde lateral)
+  &--end::after {
+    left: auto;
+    right: -6px;
+    transform: none;
+    text-align: left;
+  }
+
+  &:hover::before,
+  &:focus::before,
   &:hover::after,
   &:focus::after {
     opacity: 1;
@@ -207,6 +239,11 @@
       background-color: var(--bp-bg-table-head);
       color: var(--bp-navy);
       outline: none;
+    }
+    &--danger:hover,
+    &--danger:focus-visible {
+      background-color: #fdecea;
+      color: var(--bp-error);
     }
   }
 }
