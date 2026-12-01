@@ -1,59 +1,88 @@
-# BpFinancialProducts
+# Banco Pichincha — Gestión de Productos Financieros (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Aplicación frontend desarrollada en **Angular** bajo la metodología **Spec-Driven Development (SDD)**, cumpliendo el alcance completo de perfil **Senior (F1–F6)** con maquetación 100% propia en SCSS puro, arquitectura SOLID y pruebas unitarias en **Jest**.
 
-## Development server
+## Funcionalidades Implementadas
 
-To start a local development server, run:
+| Código | Funcionalidad | Ruta / Vista |
+| :--- | :--- | :--- |
+| **F1** | Listado de productos financieros (Diseño D1) con fallback de avatar por iniciales y tooltips CSS | `/products` |
+| **F2** | Búsqueda reactiva en tiempo real por nombre, descripción o ID | `/products` |
+| **F3** | Contador dinámico de resultados y selector de registros (`5`, `10`, `20`) | `/products` |
+| **F4** | Creación de productos (Diseños D2 y D3) con validaciones síncronas, fecha de revisión automática (+1 año) y validación asíncrona de ID único | `/products/new` |
+| **F5** | Menú contextual por fila (Diseño D3) y edición reutilizando el formulario D2 con campo `ID` deshabilitado y soporte de recarga directa | `/products/edit/:id` |
+| **F6** | Eliminación de productos desde el menú contextual con modal de confirmación accesible (Diseño D4) | `/products` |
 
-```bash
-ng serve
-```
+### Atributos de Calidad Adicionales
+- **Rendimiento:** Angular Zoneless, `ChangeDetectionStrategy.OnPush`, Signals (`computed`) y rutas *lazy-loaded*.
+- **Pantallas de precarga:** *Skeleton loader* animado en CSS puro durante la consulta inicial.
+- **Responsive Design:** Adaptable a móvil, tablet y escritorio sin librerías externas de estilos ni componentes.
+- **Manejo de excepciones:** Interceptores HTTP funcionales (`authorIdInterceptor`, `errorInterceptor` con manejo de `HTTP 206`, `400`, `401`, `404`, `503` y fallos de red) conectados a notificaciones visuales (`AlertBannerComponent`).
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Metodología Spec-Driven Development (SDD)
 
-## Code scaffolding
+Cada etapa del proyecto fue especificada antes de escribir código y trazada mediante ramas y Pull Requests hacia `main`:
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- `specs/00-architecture-and-ui-tokens.md` — Arquitectura SOLID, rutas, tokens SCSS y brand header.
+- `specs/01-api-contract.md` — Contratos HTTP, cabecera `authorId`, manejo de errores y estrategia Mock DIP.
+- `specs/02-f1-f2-f3-product-list.md` — Criterios de aceptación para listado, búsqueda y paginación.
+- `specs/03-f4-create-product.md` — Reglas de validación síncrona/asíncrona y formulario de registro.
+- `specs/04-f5-edit-product.md` — Menú contextual y modo edición reutilizable.
+- `specs/05-f6-delete-product.md` — Corrección de tooltips y flujo de eliminación con modal D4.
 
-```bash
-ng generate component component-name
-```
+## Arquitectura y Principios SOLID
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+src/app/
+├── core/
+│   ├── interceptors/   # SRP: inyección de authorId y captura centralizada de errores HTTP
+│   ├── mocks/          # Datos semilla para modo simulación
+│   ├── models/         # Contratos TypeScript (FinancialProduct, AppNotification)
+│   ├── repositories/   # DIP: abstracción ProductRepository
+│   └── services/       # ProductApiService (Azure), ProductMockService (localStorage), NotificationService
+├── shared/
+│   ├── components/     # Header, AlertBanner, TableSkeleton, ConfirmModal
+│   ├── directives/     # ClickOutsideDirective
+│   ├── pipes/          # BpDatePipe (formateo DD/MM/YYYY sin desfase UTC)
+│   ├── utils/          # Utilidades de fechas locales y manejo de años bisiestos
+│   └── validators/     # Validadores puros síncronos y asíncronos
+└── features/products/
+    ├── components/     # Dumb components (ProductSearchBar, ProductTable)
+    ├── pages/          # Smart components (ProductListPage, ProductFormPage)
+    └── products.routes.ts
 
-```bash
-ng generate --help
-```
+Configuración de Entorno (API Azure vs. Modo Simulación)
+Debido a que el servicio remoto de Azure de 2023 puede responder con HTTP 503 (Service Unavailable), el proyecto aplica el Principio de Inversión de Dependencias (DIP) para alternar entre el backend real y una implementación simulada con persistencia en localStorage desde src/environments/environment.ts:
 
-## Building
+export const environment = {
+  production: false,
+  useMockApi: true, // Cambiar a false para consumir la API real vía proxy.conf.json
+  apiBaseUrl: '/ipf-msa-productosfinancieros',
+  authorId: '100200300',
+  brandLogoUrl: '...',
+};
 
-To build the project run:
+Instalación y Comandos
 
-```bash
-ng build
-```
+# Instalar dependencias
+npm install
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+# Ejecutar en desarrollo (incluye proxy.conf.json para evitar CORS contra Azure)
+npm start
 
-## Running unit tests
+# Ejecutar pruebas unitarias con Jest
+npm test
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+# Ejecutar pruebas unitarias con reporte de cobertura (umbral mínimo configurado: 70%)
+npm run test:cov
 
-```bash
-ng test
-```
+# Compilar para producción
+npm run build
 
-## Running end-to-end tests
+## Decisiones Técnicas Destacadas
+Fechas sin desfase horario (UTC-5): Se procesan cadenas YYYY-MM-DD en hora local (date.utils.ts y BpDatePipe) para evitar que new Date('2023-02-01T00:00:00.000+00:00') reste un día en Ecuador.
 
-For end-to-end (e2e) testing, run:
+Manejo de HTTP 206: Dado que HttpClient interpreta 206 Partial Content como éxito, errorInterceptor lo detecta explícitamente, formatea los campos faltantes y notifica el error al usuario.
 
-```bash
-ng e2e
-```
+Respuesta texto plano en DELETE: ProductApiService.delete() utiliza responseType: 'text' para procesar "Product successfully removed" sin fallos de parseo JSON.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Inconsistencias menores del enunciado: Se documentaron en specs/ las diferencias entre texto y mockups (Enviar en D2, Confirmar en D4, Fecha de reestructuración en D1/D3), priorizando fidelidad a los diseños visuales.
