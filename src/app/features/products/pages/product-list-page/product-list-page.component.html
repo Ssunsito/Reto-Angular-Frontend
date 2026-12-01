@@ -1,0 +1,48 @@
+<section class="products-section" aria-label="Listado de productos financieros">
+  <app-product-search-bar
+    [searchTerm]="searchTerm()"
+    (searchChange)="onSearchChange($event)"
+  />
+
+  <div class="card">
+    @if (isLoading()) {
+      <app-table-skeleton [rows]="pageSize()" />
+    } @else if (hasError()) {
+      <div class="state-box" role="alert">
+        <p class="state-box__text">No pudimos cargar los productos financieros.</p>
+        <button type="button" class="btn-retry" (click)="loadProducts()">
+          Reintentar
+        </button>
+      </div>
+    } @else if (displayedProducts().length === 0) {
+      <div class="state-box">
+        <p class="state-box__text">
+          @if (searchTerm().trim()) {
+            No se encontraron productos que coincidan con "{{ searchTerm() }}".
+          } @else {
+            Aún no existen productos financieros registrados.
+          }
+        </p>
+      </div>
+    } @else {
+      <app-product-table [products]="displayedProducts()" />
+    }
+
+    <footer class="card__footer">
+      <span class="results-count" data-testid="results-count">
+        {{ resultsLabel() }}
+      </span>
+
+      <select
+        class="page-size-select"
+        aria-label="Cantidad de registros a mostrar"
+        [value]="pageSize()"
+        (change)="onPageSizeChange($event)"
+      >
+        @for (option of pageSizeOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </footer>
+  </div>
+</section>
