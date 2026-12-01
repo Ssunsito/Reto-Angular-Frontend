@@ -4,7 +4,7 @@ import { ProductRepository } from '../../../../core/repositories/product.reposit
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { ProductSearchBarComponent } from '../../components/product-search-bar/product-search-bar.component';
 import { ProductTableComponent } from '../../components/product-table/product-table.component';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-product-list-page',
@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 })
 export class ProductListPageComponent implements OnInit {
   private readonly productRepository = inject(ProductRepository);
+  private readonly router = inject(Router);
 
   readonly pageSizeOptions = [5, 10, 20] as const;
 
@@ -77,5 +78,11 @@ export class ProductListPageComponent implements OnInit {
     if (this.pageSizeOptions.includes(value as 5 | 10 | 20)) {
       this.pageSize.set(value);
     }
+  }
+  
+  onEditProduct(product: FinancialProduct): void {
+    this.router.navigate(['/products/edit', product.id], {
+      state: { product },
+    });
   }
 }

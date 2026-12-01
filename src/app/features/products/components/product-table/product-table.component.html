@@ -37,10 +37,13 @@
             >i</span>
           </span>
         </th>
+        <th scope="col" class="bp-table__col-actions">
+          <span class="sr-only">Acciones</span>
+        </th>
       </tr>
     </thead>
     <tbody>
-      @for (product of products(); track product.id) {
+      @for (product of products(); track product.id; let isLast = $last) {
         <tr>
           <td class="bp-table__col-logo">
             @if (product.logo && !hasImageFailed(product.id)) {
@@ -61,6 +64,40 @@
           <td>{{ product.description }}</td>
           <td class="bp-table__date">{{ product.date_release | bpDate }}</td>
           <td class="bp-table__date">{{ product.date_revision | bpDate }}</td>
+          <td class="bp-table__col-actions">
+            <div
+              class="dropdown"
+              appClickOutside
+              (clickOutside)="closeMenu(product.id)"
+            >
+              <button
+                type="button"
+                class="dropdown__trigger"
+                [attr.aria-expanded]="openMenuProductId() === product.id"
+                [attr.aria-label]="'Acciones para ' + product.name"
+                (click)="toggleMenu(product.id)"
+              >
+                <span class="dots-icon" aria-hidden="true">&#8942;</span>
+              </button>
+
+              @if (openMenuProductId() === product.id) {
+                <div
+                  class="dropdown__menu"
+                  [class.dropdown__menu--up]="isLast && products().length > 1"
+                  role="menu"
+                >
+                  <button
+                    type="button"
+                    class="dropdown__item"
+                    role="menuitem"
+                    (click)="onEditClick(product)"
+                  >
+                    Editar
+                  </button>
+                </div>
+              }
+            </div>
+          </td>
         </tr>
       }
     </tbody>

@@ -27,7 +27,10 @@
         </p>
       </div>
     } @else {
-      <app-product-table [products]="displayedProducts()" />
+      <app-product-table
+        [products]="displayedProducts()"
+        (editProduct)="onEditProduct($event)"
+      />
     }
 
     <footer class="card__footer">
