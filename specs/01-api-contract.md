@@ -19,3 +19,13 @@
 - **HTTP 400:** Header `authorId` ausente o petición mal formada -> Mostrar alerta visual.
 - **HTTP 401 (`PUT`):** `You must be the owner` -> Mostrar alerta visual de permisos.
 - **Status 0 / 5xx:** Fallo de red o servidor -> Mostrar alerta visual con opción de reintento.
+
+## 4. Modo Simulación Local (`ProductMockService`)
+Dado que el entorno remoto de Azure puede responder con `HTTP 503 (Service Unavailable)`, la aplicación soporta un repositorio simulado activable mediante `environment.useMockApi`:
+- **`useMockApi: true`:** Inyecta `ProductMockService` como implementación de `ProductRepository` (principio DIP).
+- **`useMockApi: false`:** Inyecta `ProductApiService` apuntando al endpoint real de Azure.
+- **Comportamiento del Mock:**
+  - Precarga 12 productos financieros realistas (incluyendo el ejemplo `trj-crd` del contrato) para validar paginación `5 / 10 / 20`.
+  - Persiste operaciones `POST` y `PUT` en `localStorage` bajo la clave `bp_mock_products`.
+  - Simula verificación real en `verifyId(id)` devolviendo `true` si el ID ya existe.
+  - Aplica una latencia configurable (`MOCK_API_DELAY = 500ms`) para visualizar pantallas de precarga (*skeletons*).

@@ -49,6 +49,8 @@ function resolveHttpErrorMessage(error: HttpErrorResponse): string {
       return 'No tienes permisos para modificar este producto (debes ser el propietario).';
     case 404:
       return 'El recurso solicitado no fue encontrado.';
+    case 503:
+      return 'El servicio remoto no está disponible temporalmente (503). Intenta más tarde.';
     default:
       return 'Ocurrió un error inesperado al procesar la solicitud.';
   }

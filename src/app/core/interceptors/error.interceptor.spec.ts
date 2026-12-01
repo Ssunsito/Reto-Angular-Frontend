@@ -59,4 +59,15 @@ describe('errorInterceptor', () => {
     const req = httpMock.expectOne('/bp/products');
     req.flush('Header authorId is missing', { status: 400, statusText: 'Bad Request' });
   });
+  it('should notify visual error on HTTP 503 service unavailable', (done) => {
+    http.get('/bp/products').subscribe({
+      error: () => {
+        expect(notificationService.notification()?.message).toContain('503');
+        done();
+      },
+    });
+
+    const req = httpMock.expectOne('/bp/products');
+    req.flush('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
+  });
 });
