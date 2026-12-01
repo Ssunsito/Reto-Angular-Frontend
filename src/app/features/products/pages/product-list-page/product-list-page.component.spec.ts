@@ -4,6 +4,7 @@ import { FinancialProduct } from '../../../../core/models/product.model';
 import { ProductRepository } from '../../../../core/repositories/product.repository';
 import { ProductListPageComponent } from './product-list-page.component';
 import { provideRouter } from '@angular/router';
+import { Router } from '@angular/router';
 
 function buildMockProducts(count: number): FinancialProduct[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -117,5 +118,22 @@ describe('ProductListPageComponent', () => {
 
     expect(mockRepo.getAll).toHaveBeenCalledTimes(2);
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(3);
+  });
+
+  it('should navigate to /products/edit/:id with product state when editProduct is triggered (F5)', () => {
+    const products = buildMockProducts(2);
+    mockRepo.getAll.mockReturnValue(of(products));
+
+    const router = TestBed.inject(Router);
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const fixture = TestBed.createComponent(ProductListPageComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.onEditProduct(products[0]);
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/products/edit', products[0].id], {
+      state: { product: products[0] },
+    });
   });
 });

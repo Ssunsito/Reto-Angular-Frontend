@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { FinancialProduct } from '../../../../core/models/product.model';
 import { ProductRepository } from '../../../../core/repositories/product.repository';
@@ -150,5 +150,115 @@ describe('ProductFormPageComponent', () => {
 
     expect(notificationService.notification()?.type).toBe('error');
     expect(notificationService.notification()?.message).toContain('Error simulado al guardar');
+  });
+ 
+});
+
+describe('ProductFormPageComponent (Edit Mode - F5)', () => {
+  let mockRepo: jest.Mocked<ProductRepository>;
+  let router: Router;
+  let notificationService: NotificationService;
+
+  const today = getTodayLocalDateString();
+  const nextYear = addOneYear(today);
+
+  const existingProduct: FinancialProduct = {
+    id: 'trj-crd',
+    name: 'Tarjetas de Crédito',
+    description: 'Tarjeta de consumo bajo la modalidad de crédito',
+    logo: 'https://example.com/logo.png',
+    date_release: `${today}T00:00:00.000+00:00`,
+    date_revision: `${nextYear}T00:00:00.000+00:00`,
+  };
+
+  beforeEach(async () => {
+    window.history.replaceState({}, '');
+
+    mockRepo = {
+      getAll: jest.fn().mockReturnValue(of([existingProduct])),
+      create: jest.fn(),
+      update: jest.fn().mockReturnValue(of(existingProduct)),
+      verifyId: jest.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [ProductFormPageComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: convertToParamMap({ id: 'trj-crd' }) },
+          },
+        },
+        { provide: ProductRepository, useValue: mockRepo },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    notificationService = TestBed.inject(NotificationService);
+  });
+
+  it('should load product via fallback getAll(), disable ID and NOT call verifyId()', () => {
+    const fixture = TestBed.createComponent(ProductFormPageComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.isEditMode()).toBe(true);
+    expect(component.form.controls.id.disabled).toBe(true);
+    expect(component.form.controls.id.value).toBe('trj-crd');
+    expect(component.form.controls.name.value).toBe('Tarjetas de Crédito');
+    expect(component.form.controls.date_release.value).toBe(today);
+    expect(mockRepo.verifyId).not.toHaveBeenCalled();
+  });
+
+  it('should preserve disabled ID when clicking "Reiniciar" in edit mode', () => {
+    const fixture = TestBed.createComponent(ProductFormPageComponent);
+    fixture.detectChanges();
+
+    const resetBtn = fixture.nativeElement.querySelector('button.btn--secondary') as HTMLButtonElement;
+    resetBtn.click();
+    fixture.detectChanges();
+
+    const { form } = fixture.componentInstance;
+    expect(form.controls.id.disabled).toBe(true);
+    expect(form.controls.id.value).toBe('trj-crd');
+    expect(form.controls.name.value).toBe('');
+  });
+
+  it('should call update() with disabled ID included and redirect to /products', () => {
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const fixture = TestBed.createComponent(ProductFormPageComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.form.controls.name.setValue('Tarjeta Crédito Renovada');
+    fixture.detectChanges();
+
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    submitBtn.click();
+    fixture.detectChanges();
+
+    expect(mockRepo.update).toHaveBeenCalledWith({
+      id: 'trj-crd',
+      name: 'Tarjeta Crédito Renovada',
+      description: existingProduct.description,
+      logo: existingProduct.logo,
+      date_release: today,
+      date_revision: nextYear,
+    });
+    expect(notificationService.notification()?.type).toBe('success');
+    expect(navigateSpy).toHaveBeenCalledWith(['/products']);
+  });
+
+  it('should notify error and redirect to /products if edited product ID does not exist', () => {
+    mockRepo.getAll.mockReturnValue(of([]));
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const fixture = TestBed.createComponent(ProductFormPageComponent);
+    fixture.detectChanges();
+
+    expect(notificationService.notification()?.type).toBe('error');
+    expect(navigateSpy).toHaveBeenCalledWith(['/products']);
   });
 });

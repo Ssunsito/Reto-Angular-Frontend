@@ -47,4 +47,42 @@ describe('ProductTableComponent', () => {
     expect(avatar).toBeTruthy();
     expect(avatar.textContent?.trim()).toBe('TD');
   });
+
+  it('should open contextual dropdown and emit editProduct when clicking "Editar" (F5)', () => {
+    const fixture = TestBed.createComponent(ProductTableComponent);
+    fixture.componentRef.setInput('products', mockProducts);
+    fixture.detectChanges();
+
+    const editSpy = jest.fn();
+    fixture.componentInstance.editProduct.subscribe(editSpy);
+
+    const trigger = fixture.nativeElement.querySelector('.dropdown__trigger') as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+
+    const editBtn = fixture.nativeElement.querySelector('.dropdown__item') as HTMLButtonElement;
+    expect(editBtn).toBeTruthy();
+    expect(editBtn.textContent?.trim()).toBe('Editar');
+
+    editBtn.click();
+    fixture.detectChanges();
+
+    expect(editSpy).toHaveBeenCalledWith(mockProducts[0]);
+    expect(fixture.nativeElement.querySelector('.dropdown__menu')).toBeNull();
+  });
+
+  it('should close dropdown menu when clicking outside', () => {
+    const fixture = TestBed.createComponent(ProductTableComponent);
+    fixture.componentRef.setInput('products', mockProducts);
+    fixture.detectChanges();
+
+    const trigger = fixture.nativeElement.querySelector('.dropdown__trigger') as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.dropdown__menu')).toBeTruthy();
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.dropdown__menu')).toBeNull();
+  });
 });
