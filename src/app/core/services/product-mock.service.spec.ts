@@ -53,6 +53,34 @@ describe('ProductMockService', () => {
     ).rejects.toThrow('ya existe');
   });
 
+  it('should reject duplicate ids regardless of surrounding spaces or case', async () => {
+    await expect(
+      firstValueFrom(service.create({ ...newProduct, id: ' TRJ-CRD ' }))
+    ).rejects.toThrow('ya existe');
+  });
+
+  it('should report invalid persisted JSON instead of silently resetting the data', async () => {
+    localStorage.setItem('bp_mock_products', '{invalid json');
+
+    await expect(firstValueFrom(service.getAll())).rejects.toThrow(
+      'Los productos guardados están dañados'
+    );
+  });
+
+  it('should report a storage write failure instead of returning a successful create', async () => {
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded');
+    });
+
+    try {
+      await expect(firstValueFrom(service.create(newProduct))).rejects.toThrow(
+        'No fue posible guardar los productos'
+      );
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
   it('should update an existing product', async () => {
     const updated = await firstValueFrom(
       service.update({ ...newProduct, id: 'trj-crd', name: 'Tarjeta Actualizada' })

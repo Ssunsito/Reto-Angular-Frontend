@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { FinancialProduct } from '../../../../core/models/product.model';
 import { ProductRepository } from '../../../../core/repositories/product.repository';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { ProductListPageComponent } from './product-list-page.component';
 import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
@@ -110,8 +111,10 @@ describe('ProductListPageComponent', () => {
     const fixture = TestBed.createComponent(ProductListPageComponent);
     fixture.detectChanges();
 
+    const notificationService = TestBed.inject(NotificationService);
     const retryBtn = fixture.nativeElement.querySelector('.btn-retry') as HTMLButtonElement;
     expect(retryBtn).toBeTruthy();
+    expect(notificationService.notification()?.message).toBe('Network error');
 
     mockRepo.getAll.mockReturnValueOnce(of(buildMockProducts(3)));
     retryBtn.click();
