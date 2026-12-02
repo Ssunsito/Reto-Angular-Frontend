@@ -1,5 +1,7 @@
 # Banco Pichincha — Gestión de Productos Financieros (Angular)
 
+**Autor:** Santiago Pila
+
 Aplicación frontend desarrollada en **Angular** bajo la metodología **Spec-Driven Development (SDD)**, cumpliendo el alcance completo **(F1–F6)** con maquetación 100% propia en SCSS puro, arquitectura SOLID y pruebas unitarias en **Jest**.
 
 ## Funcionalidades Implementadas
@@ -104,3 +106,4 @@ npm run build
 - **Respuesta texto plano en DELETE**: `ProductApiService.delete()` utiliza `responseType: 'text'` para procesar **"Product successfully removed"** sin fallos de parseo JSON.
 
 - **Inconsistencias menores del enunciado**: Se documentaron en `specs/` las diferencias entre texto y mockups (Enviar en D2, Confirmar en D4, Fecha de reestructuración en D1/D3), priorizando fidelidad a los diseños visuales.
+
