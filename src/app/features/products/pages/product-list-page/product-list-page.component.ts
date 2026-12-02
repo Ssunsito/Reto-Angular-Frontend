@@ -82,9 +82,16 @@ export class ProductListPageComponent implements OnInit {
         this.products.set(data);
         this.isLoading.set(false);
       },
-      error: () => {
+      error: (error: unknown) => {
         this.hasError.set(true);
         this.isLoading.set(false);
+        if (!(error instanceof HttpErrorResponse)) {
+          const message =
+            error instanceof Error
+              ? error.message
+              : 'Ocurrió un error al cargar los productos financieros.';
+          this.notificationService.showError(message);
+        }
       },
     });
   }

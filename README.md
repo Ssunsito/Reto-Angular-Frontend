@@ -1,6 +1,6 @@
 # Banco Pichincha — Gestión de Productos Financieros (Angular)
 
-Aplicación frontend desarrollada en **Angular** bajo la metodología **Spec-Driven Development (SDD)**, cumpliendo el alcance completo de perfil **Senior (F1–F6)** con maquetación 100% propia en SCSS puro, arquitectura SOLID y pruebas unitarias en **Jest**.
+Aplicación frontend desarrollada en **Angular** bajo la metodología **Spec-Driven Development (SDD)**, cumpliendo el alcance completo **(F1–F6)** con maquetación 100% propia en SCSS puro, arquitectura SOLID y pruebas unitarias en **Jest**.
 
 ## Funcionalidades Implementadas
 
@@ -23,7 +23,7 @@ Aplicación frontend desarrollada en **Angular** bajo la metodología **Spec-Dri
 
 Cada etapa del proyecto fue especificada antes de escribir código y trazada mediante ramas y Pull Requests hacia `main`:
 
-- `specs/00-architecture-and-ui-tokens.md` — Arquitectura SOLID, rutas, tokens SCSS y brand header.
+- `specs/00-architect-and-ui-tokens.md` — Arquitectura SOLID, rutas, tokens SCSS y brand header.
 - `specs/01-api-contract.md` — Contratos HTTP, cabecera `authorId`, manejo de errores y estrategia Mock DIP.
 - `specs/02-f1-f2-f3-product-list.md` — Criterios de aceptación para listado, búsqueda y paginación.
 - `specs/03-f4-create-product.md` — Reglas de validación síncrona/asíncrona y formulario de registro.
@@ -32,27 +32,32 @@ Cada etapa del proyecto fue especificada antes de escribir código y trazada med
 
 ## Arquitectura y Principios SOLID
 
+```text
 src/app/
 ├── core/
-│   ├── interceptors/   # SRP: inyección de authorId y captura centralizada de errores HTTP
-│   ├── mocks/          # Datos semilla para modo simulación
-│   ├── models/         # Contratos TypeScript (FinancialProduct, AppNotification)
-│   ├── repositories/   # DIP: abstracción ProductRepository
-│   └── services/       # ProductApiService (Azure), ProductMockService (localStorage), NotificationService
+│   ├── interceptors/       # authorId y manejo centralizado de errores HTTP
+│   ├── mocks/              # Datos semilla para modo simulación
+│   ├── models/             # Contratos: FinancialProduct, AppNotification
+│   ├── repositories/       # Abstracción ProductRepository (DIP)
+│   └── services/           # ProductApiService, ProductMockService, NotificationService
 ├── shared/
-│   ├── components/     # Header, AlertBanner, TableSkeleton, ConfirmModal
-│   ├── directives/     # ClickOutsideDirective
-│   ├── pipes/          # BpDatePipe (formateo DD/MM/YYYY sin desfase UTC)
-│   ├── utils/          # Utilidades de fechas locales y manejo de años bisiestos
-│   └── validators/     # Validadores puros síncronos y asíncronos
-└── features/products/
-    ├── components/     # Dumb components (ProductSearchBar, ProductTable)
-    ├── pages/          # Smart components (ProductListPage, ProductFormPage)
+│   ├── components/         # Header, AlertBanner, TableSkeleton, ConfirmModal
+│   ├── directives/         # ClickOutsideDirective
+│   ├── pipes/              # BpDatePipe
+│   ├── utils/               # Fechas locales y años bisiestos
+│   └── validators/         # Validadores síncronos y asíncronos
+└── features/
+  └── products/
+    ├── components/     # ProductSearchBar, ProductTable (dumb)
+    ├── pages/          # ProductListPage, ProductFormPage (smart)
     └── products.routes.ts
+```
 
-Configuración de Entorno (API Azure vs. Modo Simulación)
-Debido a que el servicio remoto de Azure de 2023 puede responder con HTTP 503 (Service Unavailable), el proyecto aplica el Principio de Inversión de Dependencias (DIP) para alternar entre el backend real y una implementación simulada con persistencia en localStorage desde src/environments/environment.ts:
+### Configuración de Entorno (API Azure vs. Modo Simulación)
 
+Debido a que el servicio remoto de Azure de 2023 puede responder con `HTTP 503 (Service Unavailable)`, el proyecto aplica el Principio de Inversión de Dependencias (DIP) para alternar entre el backend real y una implementación simulada con persistencia en localStorage desde `src/environments/environment.ts`:
+
+```ts
 export const environment = {
   production: false,
   useMockApi: true, // Cambiar a false para consumir la API real vía proxy.conf.json
@@ -60,29 +65,42 @@ export const environment = {
   authorId: '100200300',
   brandLogoUrl: '...',
 };
+```
 
-Instalación y Comandos
+# Instalación y Comandos
 
-# Instalar dependencias
+### Instalar dependencias
+```console
 npm install
+```
 
-# Ejecutar en desarrollo (incluye proxy.conf.json para evitar CORS contra Azure)
+### Ejecutar en desarrollo (incluye proxy.conf.json para evitar CORS contra Azure)
+```console
 npm start
+```
 
-# Ejecutar pruebas unitarias con Jest
+### Ejecutar pruebas unitarias con Jest
+```console
 npm test
+```
 
-# Ejecutar pruebas unitarias con reporte de cobertura (umbral mínimo configurado: 70%)
+### Ejecutar pruebas unitarias con reporte de cobertura (umbral mínimo configurado: 70%)
+```console
 npm run test:cov
+```
 
-# Compilar para producción
+### Compilar para producción (Angular optimiza y minimiza el bundle)
+```console
 npm run build
+```
 
-## Decisiones Técnicas Destacadas
-Fechas sin desfase horario (UTC-5): Se procesan cadenas YYYY-MM-DD en hora local (date.utils.ts y BpDatePipe) para evitar que new Date('2023-02-01T00:00:00.000+00:00') reste un día en Ecuador.
+# Decisiones Técnicas Destacadas
+- **Fechas sin desfase horario (UTC-5)**: Se procesan cadenas YYYY-MM-DD en hora local (date.utils.ts y BpDatePipe) para evitar que new Date('2023-02-01T00:00:00.000+00:00') reste un día en Ecuador.
 
-Manejo de HTTP 206: Dado que HttpClient interpreta 206 Partial Content como éxito, errorInterceptor lo detecta explícitamente, formatea los campos faltantes y notifica el error al usuario.
+- Los artefactos de compilación, caché y cobertura (`dist/`, `.angular/` y `coverage/`) se excluyen del control de versiones; no deben incluirse como fuentes del proyecto.
 
-Respuesta texto plano en DELETE: ProductApiService.delete() utiliza responseType: 'text' para procesar "Product successfully removed" sin fallos de parseo JSON.
+- **Manejo de HTTP 206**: Dado que HttpClient interpreta 206 Partial Content como éxito, errorInterceptor lo detecta explícitamente, formatea los campos faltantes y notifica el error al usuario.
 
-Inconsistencias menores del enunciado: Se documentaron en specs/ las diferencias entre texto y mockups (Enviar en D2, Confirmar en D4, Fecha de reestructuración en D1/D3), priorizando fidelidad a los diseños visuales.
+- **Respuesta texto plano en DELETE**: `ProductApiService.delete()` utiliza `responseType: 'text'` para procesar **"Product successfully removed"** sin fallos de parseo JSON.
+
+- **Inconsistencias menores del enunciado**: Se documentaron en `specs/` las diferencias entre texto y mockups (Enviar en D2, Confirmar en D4, Fecha de reestructuración en D1/D3), priorizando fidelidad a los diseños visuales.
