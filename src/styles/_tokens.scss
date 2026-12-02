@@ -1,17 +1,19 @@
+@import url('https://googleapis.com');
+
 :root {
-  --bp-yellow: #f5df66;
-  --bp-yellow-hover: #ebd045;
+  --bp-yellow: #ffdf00;
+  --bp-yellow-hover: #fff199;
   --bp-yellow-disabled: #fdf4c3;
-  --bp-navy: #0f265c;
+  --bp-navy: #0e255f;
   --bp-bg-page: #f4f6f9;
   --bp-bg-surface: #ffffff;
   --bp-bg-subtle: #eaecf2;
   --bp-bg-table-head: #f9fafc;
   --bp-border: #d5d8e0;
   --bp-error: #d50707;
-  --bp-text-primary: #1f2937;
+  --bp-text-primary: #27262b;
   --bp-text-secondary: #6b7280;
   --bp-radius-sm: 4px;
   --bp-radius-md: 6px;
-  --bp-font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --bp-font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }

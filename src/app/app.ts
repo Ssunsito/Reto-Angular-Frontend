@@ -16,9 +16,9 @@ import { HeaderComponent } from './shared/components/header/header.component';
   `,
   styles: [`
     .page-container {
-      max-width: 1120px;
-      margin: 2rem auto;
-      padding: 0 1.25rem;
+      max-width: 1150px;
+      margin: 1rem auto;
+      padding: 0.1rem 0.5rem;
     }
   `],
 })
